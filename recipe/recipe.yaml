@@ -2,7 +2,7 @@ schema_version: 1
 
 context:
   name: flashinfer-python
-  version: 0.7.4
+  version: "0.7.8"
   # conda-smithy also renders the recipe without variants for the README, where
   # cuda_compiler_version and python_min are undefined.
   cuda_compiler_version: ${{ cuda_compiler_version | default("None") }}
@@ -15,7 +15,7 @@ package:
 
 source:
   - url: https://github.com/flashinfer-ai/flashinfer/archive/refs/tags/v${{ version }}.tar.gz
-    sha256: 6047cd3a82402cc4504bcfef78e6424ec6d29fd0485272b8c8ae04ae15ddc16e
+    sha256: e86a90958d448c54085cd1a7ad0c98c554c6898f7b41b3ccbec845c1833d36d1
     patches:
       - patches/0001-Remove-unneeded-dependencies.patch
       - patches/0002-Search-the-conda-lib-directories-for-CUDA-libraries.patch
@@ -135,14 +135,7 @@ tests:
   - script:
       # Smoke tests: host-only tests of the installed package. The rest of the
       # test suite requires a GPU or the source tree.
-      - pytest
-        tests/cpu/jit/test_batch_attention_lazy_loader.py
-        tests/cpu/jit/test_batch_prefill_lazy_loader.py
-        tests/cpu/jit/test_fused_moe_host_compile_flags.py
-        tests/cpu/jit/test_trtllm_gen_metainfo.py
-        tests/cpu/utils/test_decorators.py
-        tests/cpu/utils/test_jit_arch_detection.py
-        tests/cpu/utils/test_tllm_enums.py
+      - pytest tests/cpu/jit/test_batch_attention_lazy_loader.py tests/cpu/jit/test_batch_prefill_lazy_loader.py tests/cpu/jit/test_fused_moe_host_compile_flags.py tests/cpu/jit/test_trtllm_gen_metainfo.py tests/cpu/utils/test_decorators.py tests/cpu/utils/test_jit_arch_detection.py tests/cpu/utils/test_tllm_enums.py
     requirements:
       run:
         - pytest
