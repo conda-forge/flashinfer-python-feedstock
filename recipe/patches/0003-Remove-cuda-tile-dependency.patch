@@ -1,10 +1,21 @@
+From 285b19f7d48d19468bb7106e5aacdb0a8022e32d Mon Sep 17 00:00:00 2001
+From: Sherman Siu <s8siu@uwaterloo.ca>
+Date: Thu, 17 Dec 2026 21:38:43 -0500
+Subject: [PATCH 3/7] Remove cuda-tile dependency
+
+---
+ requirements.txt | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/requirements.txt b/requirements.txt
+index 6803c97da..5b3eee2ac 100644
 --- a/requirements.txt
 +++ b/requirements.txt
-@@ -39,7 +39,6 @@
+@@ -39,7 +39,6 @@ click
  # validator raises a clear error there), while cu13 envs resolve 13.x and get
  # the full nccl.ep stack.
  cuda-python>=12.0
 -cuda-tile>=1.4.0
  einops
- nccl-extensions>=0.1.0
- nccl4py>=0.4.1
+ filelock
+ nccl-extensions>=0.2.0; sys_platform != "win32"

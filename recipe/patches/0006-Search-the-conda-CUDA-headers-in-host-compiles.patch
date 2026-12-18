@@ -1,0 +1,27 @@
+From d17577980d9dc5dc279add7e58885d6451b6e7d0 Mon Sep 17 00:00:00 2001
+From: Sherman Siu <s8siu@uwaterloo.ca>
+Date: Fri, 18 Dec 2026 02:45:10 -0500
+Subject: [PATCH 6/7] Search the conda CUDA headers in host compiles
+
+---
+ flashinfer/jit/cpp_ext.py | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/flashinfer/jit/cpp_ext.py b/flashinfer/jit/cpp_ext.py
+index 4a1730077..4ca06ab35 100644
+--- a/flashinfer/jit/cpp_ext.py
++++ b/flashinfer/jit/cpp_ext.py
+@@ -324,6 +324,13 @@ def get_system_includes(cuda_home: str) -> List:
+     system_includes += [p.resolve() for p in jit_env.CUTLASS_INCLUDE_DIRS]
+     system_includes.append(jit_env.SPDLOG_INCLUDE_DIR.resolve())
+ 
++    # conda-forge installs the CUDA headers in targets/<platform>/include. nvcc
++    # finds them there by itself, but the host compiler does not.
++    for target in ("x86_64-linux", "sbsa-linux"):
++        target_include = Path(cuda_home) / "targets" / target / "include"
++        if target_include.is_dir():
++            system_includes.append(target_include)
++
+     if cuda_home == "/usr":
+         # NOTE: this will resolve to /usr/include, which will mess up includes. See #1793
+         system_includes.remove("$cuda_home/include")

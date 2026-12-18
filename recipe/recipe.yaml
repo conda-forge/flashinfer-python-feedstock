@@ -1,21 +1,19 @@
 schema_version: 1
 
 context:
-  name: flashinfer-python
-  version: 0.7.4
+  version: "0.7.8"
   # conda-smithy also renders the recipe without variants for the README, where
   # cuda_compiler_version and python_min are undefined.
   cuda_compiler_version: ${{ cuda_compiler_version | default("None") }}
   python_min: ${{ python_min | default("3.11") }}
-  cuda_build_string: ${{ "cuda" ~ cuda_compiler_version | version_to_buildstring }}
 
 package:
-  name: ${{ name|lower }}
+  name: flashinfer-python
   version: ${{ version }}
 
 source:
   - url: https://github.com/flashinfer-ai/flashinfer/archive/refs/tags/v${{ version }}.tar.gz
-    sha256: 6047cd3a82402cc4504bcfef78e6424ec6d29fd0485272b8c8ae04ae15ddc16e
+    sha256: e86a90958d448c54085cd1a7ad0c98c554c6898f7b41b3ccbec845c1833d36d1
     patches:
       - patches/0001-Remove-unneeded-dependencies.patch
       - patches/0002-Search-the-conda-lib-directories-for-CUDA-libraries.patch
@@ -23,22 +21,32 @@ source:
       # cuda-tile would make pip check fail.
       - if: match(cuda_compiler_version, "<13")
         then: patches/0003-Remove-cuda-tile-dependency.patch
+      # conda-forge's triton uses the ptxas from cuda-nvcc-tools and does not
+      # bundle ptxas-blackwell, which makes import flashinfer fail with CUDA 13.
+      - patches/0004-Handle-Triton-packages-without-ptxas-blackwell.patch
+      - patches/0005-Use-the-conda-forge-cutlass-headers.patch
+      # The host compiler, unlike nvcc, does not search targets/*/include, where
+      # conda-forge installs the CUDA headers.
+      - patches/0006-Search-the-conda-CUDA-headers-in-host-compiles.patch
+      # See the note about cccl in the run requirements.
+      - if: match(cuda_compiler_version, ">=13")
+        then: patches/0007-Use-the-conda-forge-cccl-headers.patch
   # The git submodules are not in the GitHub archive. These are the commits that
-  # the v0.7.4 tag pins (git ls-tree v0.7.4 3rdparty/). 3rdparty/nixl is not
-  # needed because the NIXL-EP build is disabled (BUILD_NVEP=0).
-  - url: https://github.com/NVIDIA/cccl/archive/16bd510c9b712e82b0ab6cbb630d8e29ba1f7116.tar.gz
-    sha256: 8c4a1bebc5dfefaebbd40f21460951c62403f9c1f7c52b151b99cae82a02c844
-    target_directory: 3rdparty/cccl
-  - url: https://github.com/NVIDIA/cutlass/archive/b46b16d003484063bca4ed365e44095c4c6ed633.tar.gz
-    sha256: eb32d2231412541cdaefedf82827903360b07762a0c8d554ca10a59951b321d0
-    target_directory: 3rdparty/cutlass
+  # the v0.7.8 tag pins (git ls-tree v0.7.8 3rdparty/). The cutlass submodule, and
+  # cccl for CUDA 13, are replaced by the conda-forge packages. 3rdparty/nixl is
+  # not needed because the NIXL-EP build is disabled (BUILD_NVEP=0).
+  - if: match(cuda_compiler_version, "<13")
+    then:
+      url: https://github.com/NVIDIA/cccl/archive/16bd510c9b712e82b0ab6cbb630d8e29ba1f7116.tar.gz
+      sha256: 8c4a1bebc5dfefaebbd40f21460951c62403f9c1f7c52b151b99cae82a02c844
+      target_directory: 3rdparty/cccl
   - url: https://github.com/gabime/spdlog/archive/c3aed4b68373955e1cc94307683d44dca1515d2b.tar.gz
     sha256: 206184e0d3be5b4ea56343dca519d38d1fdf567b59dd9913e3e959ed4c6b0f4d
     target_directory: 3rdparty/spdlog
 
 build:
   number: 0
-  string: ${{ cuda_build_string }}_h${{ hash }}_${{ build_number }}
+  string: cuda${{ cuda_compiler_version | version_to_buildstring }}_h${{ hash }}_${{ build_number }}
   # One noarch variant per CUDA version, because cutile-python is only
   # available for CUDA 13.
   skip: cuda_compiler_version == "None"
@@ -83,14 +91,15 @@ requirements:
     - einops
     - filelock
     - jinja2
-    - nccl-extensions >=0.1.0
+    - nccl-extensions >=0.2.0
     - nccl4py >=0.4.1
     - ninja
     - numpy
     - nvidia-cutlass-dsl >=4.8.0
     - nvidia-ml-py
     - packaging >=24.2
-    - python-cudnn-frontend >=1.32.0
+    - portalocker >=4.4.2
+    - python-cudnn-frontend >=1.34.0
     # torch.float8_e8m0fnu, which flashinfer.fused_moe uses at import time, was
     # added in PyTorch 2.7.0.
     - pytorch >=2.7 [build=cuda*]
@@ -100,6 +109,15 @@ requirements:
     # The compiler toolchain and CUDA headers/libraries for compiling kernels at
     # runtime (JIT), which is used for everything that flashinfer-jit-cache and
     # flashinfer-cubin do not provide.
+    # Headers for the JIT, instead of the vendored git submodules (v0.7.8 pins
+    # CUTLASS 4.9.0 and a CCCL 3.6.0 development snapshot). The kernels are
+    # compiled against whichever versions are installed, so stay on these minor
+    # versions and recheck them when updating FlashInfer.
+    - cutlass >=4.9.0,<4.10
+    # CCCL stays vendored for CUDA 12: nccl-extensions needs cuda-cccl, whose
+    # CUDA 12 builds pin an old cccl (2.8.2 for CUDA 12.9).
+    - if: match(cuda_compiler_version, ">=13")
+      then: cccl >=3.6.1,<3.7
     - cuda-cudart-dev
     - cuda-driver-dev
     - cuda-nvcc
@@ -116,12 +134,9 @@ tests:
       pip_check: true
       python_version:
         # - ${{ python_min }}.*
-        # We cannot test against Python 3.12 yet because Conda-forge's python-cudnn-frontend 1.32.0 doesn't have a Python 3.11 build yet.
+        # We cannot test against Python 3.11 yet because Conda-forge's python-cudnn-frontend >=1.34.0 doesn't have a Python 3.11 build yet.
         - 3.12.*
-        # TODO: Re-enable in the feedstock. Each extra test environment (torch,
-        # CUDA libraries) needs ~13 GB, which exhausts the disk of the
-        # staged-recipes Azure runners.
-        # - "*"
+        - "*"
   - script:
       # Compile-only JIT smoke test. No GPU is needed when the target
       # architecture is given explicitly. This checks the compiler toolchain and
@@ -130,28 +145,28 @@ tests:
       - export FLASHINFER_WORKSPACE_BASE="$PWD/jit-workspace"
       - python -c "from flashinfer.jit.spdlog import gen_spdlog_module; gen_spdlog_module().build()"
       - python -c "from flashinfer.jit.activation import gen_act_and_mul_module; gen_act_and_mul_module('silu').build()"
+      # Compiles C++ sources that include CUDA headers with the host compiler.
+      - python -c "from flashinfer.jit.tllm_utils import gen_trtllm_utils_module; gen_trtllm_utils_module().build()"
       # Check the installed console entry point
       - flashinfer --help
   - script:
       # Smoke tests: host-only tests of the installed package. The rest of the
       # test suite requires a GPU or the source tree.
-      - pytest
-        tests/cpu/jit/test_batch_attention_lazy_loader.py
-        tests/cpu/jit/test_batch_prefill_lazy_loader.py
-        tests/cpu/jit/test_fused_moe_host_compile_flags.py
-        tests/cpu/jit/test_trtllm_gen_metainfo.py
-        tests/cpu/utils/test_decorators.py
-        tests/cpu/utils/test_jit_arch_detection.py
-        tests/cpu/utils/test_tllm_enums.py
+      # Run as a module so that tests/conftest.py can import the scripts package.
+      - python -m pytest tests/cpu/jit/test_batch_attention_lazy_loader.py tests/cpu/jit/test_batch_prefill_lazy_loader.py tests/cpu/jit/test_fused_moe_host_compile_flags.py tests/cpu/jit/test_trtllm_gen_metainfo.py tests/cpu/utils/test_decorators.py tests/cpu/utils/test_jit_arch_detection.py tests/cpu/utils/test_tllm_enums.py
     requirements:
       run:
         - pytest
     files:
       source:
         - pytest.ini
+        - scripts/__init__.py
+        - scripts/infra/__init__.py
+        - scripts/infra/test_sharding
         - tests/__init__.py
         - tests/conftest.py
-        - tests/test_helpers
+        - tests/infra/__init__.py
+        - tests/infra/test_helpers
         - tests/cpu/__init__.py
         - tests/cpu/jit/test_batch_attention_lazy_loader.py
         - tests/cpu/jit/test_batch_prefill_lazy_loader.py
@@ -171,12 +186,21 @@ about:
   # license texts. Remove an entry when the dependency is devendored.
   license_file:
     - LICENSE
-    # TODO: Devendor cudnn-frontend (flashinfer/*/_cudnn_frost, a 1.33.0
-    # snapshot) when python-cudnn-frontend >=1.33 is available on conda-forge.
+    - NOTICE
+    # Code adapted from DeepEP (the RDMA MoE all-to-all transport).
+    - LICENSE.deepep.txt
+    - LICENSE.sm120-fp8-prefill.txt
+    # Code adapted from batch_invariant_ops (flashinfer/experimental/hc_sum_sm100).
+    - licenses/LICENSE.batch-invariant-ops.txt
+    # Cannot be devendored: flashinfer/experimental/qwen_3_5_block/_cudnn_frost is
+    # a patched subset of cudnn-frontend 1.33.0 that replaces its compiled
+    # extension with a Python shim (see VENDOR.md there). It is not
+    # interchangeable with the cudnn module from python-cudnn-frontend, which
+    # FlashInfer also uses, as a separate run dependency.
     - licenses/LICENSE.cudnn-frontend-MIT.txt
-    # TODO: Devendor cutlass using the cutlass package: point CUTLASS_INCLUDE_DIRS
-    # in flashinfer/jit/env.py at $PREFIX/include. The vendored version is
-    # 4.5.0 and the JIT must be verified against the conda-forge version.
+    # The CUTLASS headers come from the cutlass package, but FlashInfer's own
+    # sources include code adapted from CUTLASS (see NOTICE and
+    # csrc/nv_internal/tensorrt_llm/cutlass_extensions).
     - licenses/LICENSE.cutlass.txt
     # Cannot be devendored: FlashInfer does not vendor the FlashAttention 3
     # library. Its own kernels contain snippets adapted from the FlashAttention 3
@@ -197,10 +221,9 @@ about:
     - LICENSE.kda-for-kda.txt
     # See the note about fmt.
     - licenses/LICENSE.spdlog.txt
-    # TODO: Devendor CCCL using the cccl package once conda-forge has a release
-    # at least as new as the vendored 3.6.0 development snapshot (the newest
-    # is 3.5.0). FlashInfer puts it ahead of the CTK copy on the include path.
-    - 3rdparty/cccl/LICENSE
+    # Only vendored for CUDA 12. See the note about cccl in the run requirements.
+    - if: match(cuda_compiler_version, "<13")
+      then: 3rdparty/cccl/LICENSE
 
 extra:
   recipe-maintainers:

@@ -1,0 +1,24 @@
+From b255288ab1058d64a285b49eab8004fb234ec065 Mon Sep 17 00:00:00 2001
+From: Sherman Siu <s8siu@uwaterloo.ca>
+Date: Fri, 18 Dec 2026 02:55:37 -0500
+Subject: [PATCH 7/7] Use the conda-forge cccl headers
+
+---
+ flashinfer/jit/env.py | 7 ++-----
+ 1 file changed, 2 insertions(+), 5 deletions(-)
+
+diff --git a/flashinfer/jit/env.py b/flashinfer/jit/env.py
+index 1b0db3208..5f8568999 100644
+--- a/flashinfer/jit/env.py
++++ b/flashinfer/jit/env.py
+@@ -465,8 +465,5 @@ _conda_include_dir: pathlib.Path = (
+ )
+ CUTLASS_INCLUDE_DIRS: list[pathlib.Path] = [_conda_include_dir]
+ SPDLOG_INCLUDE_DIR: pathlib.Path = _package_root / "data" / "spdlog" / "include"
+-CCCL_INCLUDE_DIRS: list[pathlib.Path] = [
+-    _package_root / "data" / "cccl" / "cub",
+-    _package_root / "data" / "cccl" / "libcudacxx" / "include",
+-    _package_root / "data" / "cccl" / "thrust",
+-]
++# conda-forge: use the headers of the cccl package.
++CCCL_INCLUDE_DIRS: list[pathlib.Path] = [_conda_include_dir / "cccl"]

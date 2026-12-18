@@ -1,0 +1,39 @@
+From eac0182bc9c59e4fa7998f06b7ae5066418dd070 Mon Sep 17 00:00:00 2001
+From: Sherman Siu <s8siu@uwaterloo.ca>
+Date: Fri, 18 Dec 2026 02:45:09 -0500
+Subject: [PATCH 5/7] Use the conda-forge cutlass headers
+
+---
+ flashinfer/jit/env.py | 12 ++++++++----
+ 1 file changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/flashinfer/jit/env.py b/flashinfer/jit/env.py
+index 0f2fbf3f6..1b0db3208 100644
+--- a/flashinfer/jit/env.py
++++ b/flashinfer/jit/env.py
+@@ -27,6 +27,7 @@ import os
+ import pathlib
+ import platform
+ import re
++import sys
+ from dataclasses import dataclass
+ from typing import Any, FrozenSet, Mapping, Optional, Tuple
+ 
+@@ -456,10 +457,13 @@ FLASHINFER_DATA: pathlib.Path = _package_root / "data"
+ FLASHINFER_INCLUDE_DIR: pathlib.Path = _package_root / "data" / "include"
+ FLASHINFER_CSRC_DIR: pathlib.Path = _package_root / "data" / "csrc"
+ # FLASHINFER_SRC_DIR = _package_root / "data" / "src"
+-CUTLASS_INCLUDE_DIRS: list[pathlib.Path] = [
+-    _package_root / "data" / "cutlass" / "include",
+-    _package_root / "data" / "cutlass" / "tools" / "util" / "include",
+-]
++# conda-forge: use the headers of the cutlass package.
++_conda_include_dir: pathlib.Path = (
++    pathlib.Path(sys.prefix) / "Library" / "include"
++    if os.name == "nt"
++    else pathlib.Path(sys.prefix) / "include"
++)
++CUTLASS_INCLUDE_DIRS: list[pathlib.Path] = [_conda_include_dir]
+ SPDLOG_INCLUDE_DIR: pathlib.Path = _package_root / "data" / "spdlog" / "include"
+ CCCL_INCLUDE_DIRS: list[pathlib.Path] = [
+     _package_root / "data" / "cccl" / "cub",

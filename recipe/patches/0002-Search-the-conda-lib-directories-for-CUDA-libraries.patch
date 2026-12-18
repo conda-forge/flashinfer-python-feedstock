@@ -1,11 +1,22 @@
+From fde0a38574ecf73471e34bfa28fa5d7d32652123 Mon Sep 17 00:00:00 2001
+From: Sherman Siu <s8siu@uwaterloo.ca>
+Date: Thu, 17 Dec 2026 21:38:42 -0500
+Subject: [PATCH 2/7] Search the conda lib directories for CUDA libraries
+
+---
+ flashinfer/jit/cpp_ext.py | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/flashinfer/jit/cpp_ext.py b/flashinfer/jit/cpp_ext.py
+index 69d110fd5..4a1730077 100644
 --- a/flashinfer/jit/cpp_ext.py
 +++ b/flashinfer/jit/cpp_ext.py
-@@ -274,6 +274,8 @@
-         "-shared",
-         "-L$cuda_home/lib64",
-         "-L$cuda_home/lib64/stubs",
-+        "-L$cuda_home/lib",
-+        "-L$cuda_home/lib/stubs",
-         "-lcudart",
-         "-lcuda",
-     ]
+@@ -524,6 +524,8 @@ def generate_ninja_build_for_op(
+             "-shared",
+             "-L$cuda_home/lib64",
+             "-L$cuda_home/lib64/stubs",
++            "-L$cuda_home/lib",
++            "-L$cuda_home/lib/stubs",
+             "-lcudart",
+             "-lcuda",
+         ]
