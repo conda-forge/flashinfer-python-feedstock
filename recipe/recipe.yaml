@@ -7,7 +7,6 @@ context:
   # cuda_compiler_version and python_min are undefined.
   cuda_compiler_version: ${{ cuda_compiler_version | default("None") }}
   python_min: ${{ python_min | default("3.11") }}
-  cuda_build_string: ${{ "cuda" ~ cuda_compiler_version | version_to_buildstring }}
 
 package:
   name: ${{ name|lower }}
@@ -41,7 +40,7 @@ source:
 
 build:
   number: 0
-  string: ${{ cuda_build_string }}_h${{ hash }}_${{ build_number }}
+  string: cuda${{ cuda_compiler_version | version_to_buildstring }}_h${{ hash }}_${{ build_number }}
   # One noarch variant per CUDA version, because cutile-python is only
   # available for CUDA 13.
   skip: cuda_compiler_version == "None"
