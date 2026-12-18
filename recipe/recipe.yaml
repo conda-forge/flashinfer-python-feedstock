@@ -23,6 +23,9 @@ source:
       # cuda-tile would make pip check fail.
       - if: match(cuda_compiler_version, "<13")
         then: patches/0003-Remove-cuda-tile-dependency.patch
+      # conda-forge's triton uses the ptxas from cuda-nvcc-tools and does not
+      # bundle ptxas-blackwell, which makes import flashinfer fail with CUDA 13.
+      - patches/0004-Handle-Triton-packages-without-ptxas-blackwell.patch
   # The git submodules are not in the GitHub archive. These are the commits that
   # the v0.7.8 tag pins (git ls-tree v0.7.8 3rdparty/). 3rdparty/nixl is not
   # needed because the NIXL-EP build is disabled (BUILD_NVEP=0).

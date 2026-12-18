@@ -1,0 +1,24 @@
+From e771aac7248f5fbf22bf2129310a1a326425dde8 Mon Sep 17 00:00:00 2001
+From: Sherman Siu <s8siu@uwaterloo.ca>
+Date: Thu, 17 Dec 2026 22:00:31 -0500
+Subject: [PATCH 4/4] Handle Triton packages without ptxas-blackwell
+
+---
+ flashinfer/triton/__init__.py | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/flashinfer/triton/__init__.py b/flashinfer/triton/__init__.py
+index 4b5f3f6d3..1c7756ec3 100644
+--- a/flashinfer/triton/__init__.py
++++ b/flashinfer/triton/__init__.py
+@@ -25,7 +25,9 @@ def _patch_triton_ptxas_blackwell():
+             return
+         try:
+             bundled = Version(nvidia.ptxas_blackwell.version)
+-        except RuntimeError:  # bundled ptxas-blackwell missing
++        # Triton raises TypeError instead of RuntimeError if ptxas-blackwell is
++        # neither bundled nor on PATH, as with the conda-forge package.
++        except (RuntimeError, TypeError):  # bundled ptxas-blackwell missing
+             bundled = None
+     except OSError:  # e.g. not executable; keep Triton's default
+         return
