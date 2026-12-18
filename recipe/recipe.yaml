@@ -174,8 +174,11 @@ about:
     - LICENSE.sm120-fp8-prefill.txt
     # Code adapted from batch_invariant_ops (flashinfer/experimental/hc_sum_sm100).
     - licenses/LICENSE.batch-invariant-ops.txt
-    # TODO: Devendor cudnn-frontend (flashinfer/*/_cudnn_frost, a 1.33.0
-    # snapshot) when python-cudnn-frontend >=1.33 is available on conda-forge.
+    # Cannot be devendored: flashinfer/experimental/qwen_3_5_block/_cudnn_frost is
+    # a patched subset of cudnn-frontend 1.33.0 that replaces its compiled
+    # extension with a Python shim (see VENDOR.md there). It is not
+    # interchangeable with the cudnn module from python-cudnn-frontend, which
+    # FlashInfer also uses, as a separate run dependency.
     - licenses/LICENSE.cudnn-frontend-MIT.txt
     # TODO: Devendor cutlass using the cutlass package: point CUTLASS_INCLUDE_DIRS
     # in flashinfer/jit/env.py at $PREFIX/include. The vendored version is
