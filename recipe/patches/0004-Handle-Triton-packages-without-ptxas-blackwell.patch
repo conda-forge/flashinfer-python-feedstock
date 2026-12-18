@@ -1,7 +1,7 @@
-From 9723c79c1fc98fa040dda41e6cdb08127844e564 Mon Sep 17 00:00:00 2001
+From 55bf273b77a8a971598d1966fe544b696631446c Mon Sep 17 00:00:00 2001
 From: Sherman Siu <s8siu@uwaterloo.ca>
 Date: Thu, 17 Dec 2026 22:00:31 -0500
-Subject: [PATCH 4/6] Handle Triton packages without ptxas-blackwell
+Subject: [PATCH 4/7] Handle Triton packages without ptxas-blackwell
 
 ---
  flashinfer/triton/__init__.py | 4 +++-

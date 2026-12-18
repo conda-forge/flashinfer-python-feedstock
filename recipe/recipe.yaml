@@ -24,14 +24,22 @@ source:
       # conda-forge's triton uses the ptxas from cuda-nvcc-tools and does not
       # bundle ptxas-blackwell, which makes import flashinfer fail with CUDA 13.
       - patches/0004-Handle-Triton-packages-without-ptxas-blackwell.patch
-      - patches/0005-Use-the-conda-forge-cutlass-and-cccl-headers.patch
+      - patches/0005-Use-the-conda-forge-cutlass-headers.patch
       # The host compiler, unlike nvcc, does not search targets/*/include, where
       # conda-forge installs the CUDA headers.
       - patches/0006-Search-the-conda-CUDA-headers-in-host-compiles.patch
-  # The git submodules are not in the GitHub archive. This is the spdlog commit
-  # that the v0.7.8 tag pins (git ls-tree v0.7.8 3rdparty/). The cutlass and cccl
-  # submodules are replaced by the conda-forge packages, and 3rdparty/nixl is not
-  # needed because the NIXL-EP build is disabled (BUILD_NVEP=0).
+      # See the note about cccl in the run requirements.
+      - if: match(cuda_compiler_version, ">=13")
+        then: patches/0007-Use-the-conda-forge-cccl-headers.patch
+  # The git submodules are not in the GitHub archive. These are the commits that
+  # the v0.7.8 tag pins (git ls-tree v0.7.8 3rdparty/). The cutlass submodule, and
+  # cccl for CUDA 13, are replaced by the conda-forge packages. 3rdparty/nixl is
+  # not needed because the NIXL-EP build is disabled (BUILD_NVEP=0).
+  - if: match(cuda_compiler_version, "<13")
+    then:
+      url: https://github.com/NVIDIA/cccl/archive/16bd510c9b712e82b0ab6cbb630d8e29ba1f7116.tar.gz
+      sha256: 8c4a1bebc5dfefaebbd40f21460951c62403f9c1f7c52b151b99cae82a02c844
+      target_directory: 3rdparty/cccl
   - url: https://github.com/gabime/spdlog/archive/c3aed4b68373955e1cc94307683d44dca1515d2b.tar.gz
     sha256: 206184e0d3be5b4ea56343dca519d38d1fdf567b59dd9913e3e959ed4c6b0f4d
     target_directory: 3rdparty/spdlog
@@ -105,8 +113,11 @@ requirements:
     # CUTLASS 4.9.0 and a CCCL 3.6.0 development snapshot). The kernels are
     # compiled against whichever versions are installed, so stay on these minor
     # versions and recheck them when updating FlashInfer.
-    - cccl >=3.6.1,<3.7
     - cutlass >=4.9.0,<4.10
+    # CCCL stays vendored for CUDA 12: nccl-extensions needs cuda-cccl, whose
+    # CUDA 12 builds pin an old cccl (2.8.2 for CUDA 12.9).
+    - if: match(cuda_compiler_version, ">=13")
+      then: cccl >=3.6.1,<3.7
     - cuda-cudart-dev
     - cuda-driver-dev
     - cuda-nvcc
@@ -170,7 +181,7 @@ about:
   repository: https://github.com/flashinfer-ai/flashinfer
   documentation: https://docs.flashinfer.ai/
   summary: "FlashInfer: Kernel Library for LLM Serving"
-  license: Apache-2.0 AND BSD-3-Clause AND MIT
+  license: Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-3-Clause AND MIT
   # The package still vendors the following third-party code, so it needs the
   # license texts. Remove an entry when the dependency is devendored.
   license_file:
@@ -210,6 +221,9 @@ about:
     - LICENSE.kda-for-kda.txt
     # See the note about fmt.
     - licenses/LICENSE.spdlog.txt
+    # Only vendored for CUDA 12. See the note about cccl in the run requirements.
+    - if: match(cuda_compiler_version, "<13")
+      then: 3rdparty/cccl/LICENSE
 
 extra:
   recipe-maintainers:

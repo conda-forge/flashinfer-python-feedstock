@@ -1,14 +1,14 @@
-From adbc52698589bc2671ce6a5b7ead5dffae2c8715 Mon Sep 17 00:00:00 2001
+From eac0182bc9c59e4fa7998f06b7ae5066418dd070 Mon Sep 17 00:00:00 2001
 From: Sherman Siu <s8siu@uwaterloo.ca>
 Date: Fri, 18 Dec 2026 02:45:09 -0500
-Subject: [PATCH 5/6] Use the conda-forge cutlass and cccl headers
+Subject: [PATCH 5/7] Use the conda-forge cutlass headers
 
 ---
- flashinfer/jit/env.py | 18 +++++++++---------
- 1 file changed, 9 insertions(+), 9 deletions(-)
+ flashinfer/jit/env.py | 12 ++++++++----
+ 1 file changed, 8 insertions(+), 4 deletions(-)
 
 diff --git a/flashinfer/jit/env.py b/flashinfer/jit/env.py
-index 0f2fbf3f6..ce7718567 100644
+index 0f2fbf3f6..1b0db3208 100644
 --- a/flashinfer/jit/env.py
 +++ b/flashinfer/jit/env.py
 @@ -27,6 +27,7 @@ import os
@@ -19,7 +19,7 @@ index 0f2fbf3f6..ce7718567 100644
  from dataclasses import dataclass
  from typing import Any, FrozenSet, Mapping, Optional, Tuple
  
-@@ -456,13 +457,12 @@ FLASHINFER_DATA: pathlib.Path = _package_root / "data"
+@@ -456,10 +457,13 @@ FLASHINFER_DATA: pathlib.Path = _package_root / "data"
  FLASHINFER_INCLUDE_DIR: pathlib.Path = _package_root / "data" / "include"
  FLASHINFER_CSRC_DIR: pathlib.Path = _package_root / "data" / "csrc"
  # FLASHINFER_SRC_DIR = _package_root / "data" / "src"
@@ -27,7 +27,7 @@ index 0f2fbf3f6..ce7718567 100644
 -    _package_root / "data" / "cutlass" / "include",
 -    _package_root / "data" / "cutlass" / "tools" / "util" / "include",
 -]
-+# conda-forge: use the headers of the cutlass and cccl packages.
++# conda-forge: use the headers of the cutlass package.
 +_conda_include_dir: pathlib.Path = (
 +    pathlib.Path(sys.prefix) / "Library" / "include"
 +    if os.name == "nt"
@@ -35,9 +35,5 @@ index 0f2fbf3f6..ce7718567 100644
 +)
 +CUTLASS_INCLUDE_DIRS: list[pathlib.Path] = [_conda_include_dir]
  SPDLOG_INCLUDE_DIR: pathlib.Path = _package_root / "data" / "spdlog" / "include"
--CCCL_INCLUDE_DIRS: list[pathlib.Path] = [
--    _package_root / "data" / "cccl" / "cub",
--    _package_root / "data" / "cccl" / "libcudacxx" / "include",
--    _package_root / "data" / "cccl" / "thrust",
--]
-+CCCL_INCLUDE_DIRS: list[pathlib.Path] = [_conda_include_dir / "cccl"]
+ CCCL_INCLUDE_DIRS: list[pathlib.Path] = [
+     _package_root / "data" / "cccl" / "cub",
