@@ -1,7 +1,6 @@
 schema_version: 1
 
 context:
-  name: flashinfer-python
   version: "0.7.8"
   # conda-smithy also renders the recipe without variants for the README, where
   # cuda_compiler_version and python_min are undefined.
@@ -9,7 +8,7 @@ context:
   python_min: ${{ python_min | default("3.11") }}
 
 package:
-  name: ${{ name|lower }}
+  name: flashinfer-python
   version: ${{ version }}
 
 source:
