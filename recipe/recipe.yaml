@@ -121,10 +121,7 @@ tests:
         # - ${{ python_min }}.*
         # We cannot test against Python 3.11 yet because Conda-forge's python-cudnn-frontend >=1.34.0 doesn't have a Python 3.11 build yet.
         - 3.12.*
-        # TODO: Re-enable in the feedstock. Each extra test environment (torch,
-        # CUDA libraries) needs ~13 GB, which exhausts the disk of the
-        # staged-recipes Azure runners.
-        # - "*"
+        - "*"
   - script:
       # Compile-only JIT smoke test. No GPU is needed when the target
       # architecture is given explicitly. This checks the compiler toolchain and
