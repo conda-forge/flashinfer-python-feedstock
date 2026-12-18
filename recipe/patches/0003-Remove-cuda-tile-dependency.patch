@@ -1,7 +1,7 @@
-From d54f02d4491f16012b25d9996ce0ba57742f7950 Mon Sep 17 00:00:00 2001
+From 141f00f157b8443d3292906c9f14ef7ebd5c3dff Mon Sep 17 00:00:00 2001
 From: Sherman Siu <s8siu@uwaterloo.ca>
 Date: Thu, 17 Dec 2026 21:38:43 -0500
-Subject: [PATCH 3/4] Remove cuda-tile dependency
+Subject: [PATCH 3/6] Remove cuda-tile dependency
 
 ---
  requirements.txt | 1 -

@@ -1,7 +1,7 @@
-From 07be2a092d782a1c30390db3d0b432c5df3cb9c0 Mon Sep 17 00:00:00 2001
+From 4fb849415a8a1bad08f575f3584da0a17383fda1 Mon Sep 17 00:00:00 2001
 From: Sherman Siu <s8siu@uwaterloo.ca>
 Date: Thu, 17 Dec 2026 21:38:42 -0500
-Subject: [PATCH 2/4] Search the conda lib directories for CUDA libraries
+Subject: [PATCH 2/6] Search the conda lib directories for CUDA libraries
 
 ---
  flashinfer/jit/cpp_ext.py | 2 ++
