@@ -3,6 +3,23 @@ About flashinfer-python-feedstock
 
 Feedstock license: [BSD-3-Clause](https://github.com/conda-forge/flashinfer-python-feedstock/blob/main/LICENSE.txt)
 
+
+About flashinfer-python
+-----------------------
+
+Home: https://flashinfer.ai/
+
+Package license: Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-3-Clause AND MIT
+
+Summary: FlashInfer: Kernel Library for LLM Serving
+
+Development: https://github.com/flashinfer-ai/flashinfer
+
+Documentation: https://docs.flashinfer.ai/
+
+About flashinfer-python
+-----------------------
+
 Home: https://flashinfer.ai/
 
 Package license: Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-3-Clause AND MIT
