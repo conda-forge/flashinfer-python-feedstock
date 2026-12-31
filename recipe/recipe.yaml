@@ -81,7 +81,7 @@ requirements:
     - python >=${{ python_min }}
     - apache-tvm-ffi >=0.1.11,<0.2
     - click
-    - cuda-python
+    - cuda-python >=12.0
     # Enhanced compatibility: any CUDA minor version of the same major version.
     - ${{ pin_compatible("cuda-version", lower_bound="x", upper_bound="x") }}
     # Upstream requires cuda-tile on every CUDA version, but cutile-python on
