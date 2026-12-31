@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "0.7.8"
+  version: "0.7.8.post1"
   # conda-smithy also renders the recipe without variants for the README, where
   # cuda_compiler_version and python_min are undefined.
   cuda_compiler_version: ${{ cuda_compiler_version | default("None") }}
@@ -13,7 +13,7 @@ package:
 
 source:
   - url: https://github.com/flashinfer-ai/flashinfer/archive/refs/tags/v${{ version }}.tar.gz
-    sha256: e86a90958d448c54085cd1a7ad0c98c554c6898f7b41b3ccbec845c1833d36d1
+    sha256: f92a6a808efad466a7feb9d9f9a1d39ebcb676248b9c574471f200d78e699215
     patches:
       - patches/0001-Remove-unneeded-dependencies.patch
       - patches/0002-Search-the-conda-lib-directories-for-CUDA-libraries.patch
@@ -81,7 +81,7 @@ requirements:
     - python >=${{ python_min }}
     - apache-tvm-ffi >=0.1.11,<0.2
     - click
-    - cuda-python
+    - cuda-python >=12.0
     # Enhanced compatibility: any CUDA minor version of the same major version.
     - ${{ pin_compatible("cuda-version", lower_bound="x", upper_bound="x") }}
     # Upstream requires cuda-tile on every CUDA version, but cutile-python on
@@ -153,7 +153,8 @@ tests:
       # Smoke tests: host-only tests of the installed package. The rest of the
       # test suite requires a GPU or the source tree.
       # Run as a module so that tests/conftest.py can import the scripts package.
-      - python -m pytest tests/cpu/jit/test_batch_attention_lazy_loader.py tests/cpu/jit/test_batch_prefill_lazy_loader.py tests/cpu/jit/test_fused_moe_host_compile_flags.py tests/cpu/jit/test_trtllm_gen_metainfo.py tests/cpu/utils/test_decorators.py tests/cpu/utils/test_jit_arch_detection.py tests/cpu/utils/test_tllm_enums.py
+      - python -m pytest tests/cpu/jit/test_batch_attention_lazy_loader.py tests/cpu/jit/test_batch_prefill_lazy_loader.py tests/cpu/jit/test_fused_moe_host_compile_flags.py tests/cpu/jit/test_trtllm_gen_metainfo.py tests/cpu/utils/test_decorators.py tests/cpu/utils/test_jit_arch_detection.py 
+        tests/cpu/utils/test_tllm_enums.py
     requirements:
       run:
         - pytest
